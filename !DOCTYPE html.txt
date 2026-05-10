@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jayaprakash — UI/UX Designer</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0e0c0a;
+  --paper: #f5f0e8;
+  --cream: #ede7d9;
+  --warm: #e8dfc8;
+  --gold: #c8923a;
+  --gold-light: #e8a94a;
+  --rust: #c04a2a;
+  --forest: #2a5a3a;
+  --text: #1a1510;
+  --muted: #6b5e4e;
+  --border: rgba(200,146,58,0.2);
+  --card: rgba(255,253,248,0.7);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  background: var(--paper);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Texture overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999; opacity: 0.6;
+}
+
+/* Cursor */
+.cursor {
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s, background 0.2s, width 0.2s, height 0.2s;
+}
+.cursor-trail {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: left 0.28s ease, top 0.28s ease, opacity 0.2s;
+  opacity: 0.5;
+}
+.cursor.big { width: 20px; height: 20px; background: var(--rust); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  padding: 18px 56px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(245,240,232,0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 600; font-size: 20px; letter-spacing: -0.5px; color: var(--ink);
+}
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  font-size: 14px; font-weight: 500; transition: color 0.2s; cursor: none;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-hire {
+  background: var(--ink); color: var(--paper);
+  padding: 9px 22px; border-radius: 100px;
+  text-decoration: none; font-size: 13px; font-weight: 600;
+  transition: all 0.25s; cursor: none; letter-spacing: 0.02em;
+}
+.nav-hire:hover { background: var(--gold); color: #fff; }
+
+/* HERO */
+.hero {
+  min-height: 100vh; padding: 130px 56px 80px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  position: relative; overflow: hidden;
+}
+.hero-bg-shape {
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,146,58,0.1) 0%, transparent 70%);
+  right: -100px; top: 50%; transform: translateY(-50%);
+  pointer-events: none;
+}
+.hero-bg-dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(200,146,58,0.15) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 60% 70% at 80% 50%, black, transparent);
+  pointer-events: none;
+}
+.hero-left { position: relative; z-index: 2; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--warm); border: 1px solid var(--border);
+  border-radius: 100px; padding: 7px 18px;
+  font-size: 12px; font-weight: 600; color: var(--gold);
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 28px;
+  animation: fadeUp 0.7s ease both;
+}
+.hero-badge .pulse {
+  width: 7px; height: 7px; background: var(--forest); border-radius: 50%;
+  animation: blink 2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero h1 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(52px, 6vw, 84px);
+  font-weight: 600; line-height: 1;
+  letter-spacing: -3px; margin-bottom: 6px;
+  animation: fadeUp 0.7s 0.1s ease both; color: var(--ink);
+}
+.hero h1 .name {
+  display: block;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--rust) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-role {
+  font-size: 18px; color: var(--muted); font-weight: 400;
+  margin: 20px 0 32px; line-height: 1.6;
+  animation: fadeUp 0.7s 0.2s ease both;
+}
+.hero-role strong { color: var(--text); font-weight: 600; }
+.hero-actions {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  animation: fadeUp 0.7s 0.3s ease both;
+}
+.btn-dark {
+  background: var(--ink); color: var(--paper);
+  padding: 13px 28px; border-radius: 12px;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  transition: all 0.25s; cursor: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-dark:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(200,146,58,0.3); }
+.btn-ghost {
+  background: transparent; color: var(--ink);
+  padding: 13px 28px; border-radius: 12px;
+  text-decoration: none; font-weight: 500; font-size: 14px;
+  border: 1.5px solid rgba(14,12,10,0.15);
+  transition: all 0.25s; cursor: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+/* Hero right — info cards */
+.hero-right {
+  display: flex; flex-direction: column; gap: 14px;
+  position: relative; z-index: 2;
+  animation: fadeIn 1s 0.4s ease both;
+}
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 24px;
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; gap: 16px;
+  transition: all 0.3s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.info-card:hover {
+  transform: translateX(-6px);
+  border-color: var(--gold);
+  box-shadow: 0 8px 32px rgba(200,146,58,0.12);
+}
+.info-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.info-icon.gold { background: rgba(200,146,58,0.12); }
+.info-icon.rust { background: rgba(192,74,42,0.1); }
+.info-icon.forest { background: rgba(42,90,58,0.1); }
+.info-card-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px; }
+.info-card-value { font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* SECTION STRUCTURE */
+section { padding: 90px 56px; }
+.section-eyebrow {
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700; margin-bottom: 12px;
+}
+.section-heading {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(30px, 3.5vw, 46px);
+  font-weight: 600; letter-spacing: -1.5px; color: var(--ink);
+  margin-bottom: 56px; line-height: 1.1;
+}
+
+/* SKILLS */
+.skills-bg { background: var(--cream); }
+.skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 900px; }
+.skill-group { }
+.skill-group-title {
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); font-weight: 700; margin-bottom: 18px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.skills-list { display: flex; flex-direction: column; gap: 10px; }
+.skill-item {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 14px;
+  transition: all 0.25s;
+}
+.skill-item:hover {
+  border-color: var(--gold);
+  transform: translateX(6px);
+  box-shadow: 0 4px 16px rgba(200,146,58,0.1);
+}
+.skill-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold); flex-shrink: 0;
+}
+.skill-text { font-size: 14px; font-weight: 500; color: var(--text); }
+
+/* PROJECTS */
+.projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.project-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 24px; overflow: hidden;
+  transition: all 0.35s; cursor: none;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.project-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 32px 60px rgba(0,0,0,0.1);
+  border-color: var(--gold);
+}
+.project-visual {
+  height: 230px; display: flex; align-items: center;
+  justify-content: center; position: relative; overflow: hidden;
+}
+.project-visual.food-app {
+  background: linear-gradient(145deg, #1a0a00, #3d1500);
+}
+.project-visual.coffee {
+  background: linear-gradient(145deg, #0d0a07, #2d1f0e);
+}
+.visual-circle {
+  position: absolute; border-radius: 50%;
+  filter: blur(50px); opacity: 0.6;
+}
+.food-app .visual-circle { width: 200px; height: 200px; background: #ff6a28; }
+.coffee .visual-circle { width: 200px; height: 200px; background: #8b5a2b; }
+.project-visual .emoji { font-size: 72px; position: relative; z-index: 1; }
+.project-body { padding: 28px 28px 32px; }
+.project-chips { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.chip {
+  display: inline-block; background: var(--warm);
+  color: var(--muted); border-radius: 6px; padding: 4px 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.chip.gold { background: rgba(200,146,58,0.12); color: var(--gold); }
+.project-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 22px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 10px;
+}
+.project-desc { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+/* EXPERIENCE & EDUCATION */
+.exp-edu-bg { background: var(--cream); }
+.exp-edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.timeline-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px;
+  transition: all 0.3s;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+}
+.timeline-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 16px 40px rgba(200,146,58,0.12);
+}
+.timeline-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 20px;
+}
+.tc-gold { background: rgba(200,146,58,0.12); }
+.tc-forest { background: rgba(42,90,58,0.1); }
+.timeline-type {
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 8px;
+}
+.timeline-type.gold { color: var(--gold); }
+.timeline-type.forest { color: var(--forest); }
+.timeline-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 20px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px;
+}
+.timeline-org { font-size: 14px; color: var(--muted); font-weight: 500; margin-bottom: 16px; }
+.timeline-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* LANGUAGES */
+.lang-row { display: flex; gap: 16px; margin-top: 32px; }
+.lang-pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--border);
+  border-radius: 100px; padding: 10px 20px;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  transition: all 0.25s;
+}
+.lang-pill:hover { border-color: var(--gold); color: var(--gold); }
+.lang-flag { font-size: 18px; }
+
+/* CONTACT */
+.contact-section { background: var(--ink); color: var(--paper); }
+.contact-section .section-eyebrow { color: var(--gold-light); }
+.contact-section .section-heading { color: var(--paper); }
+.contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.contact-card {
+  background: rgba(255,253,248,0.05);
+  border: 1px solid rgba(255,253,248,0.08);
+  border-radius: 20px; padding: 28px;
+  transition: all 0.3s; text-decoration: none; display: block;
+  cursor: none;
+}
+.contact-card:hover {
+  background: rgba(200,146,58,0.12);
+  border-color: rgba(200,146,58,0.3);
+  transform: translateY(-4px);
+}
+.cc-icon { font-size: 28px; margin-bottom: 16px; }
+.cc-label {
+  font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+  font-weight: 700; color: rgba(245,240,232,0.4); margin-bottom: 8px;
+}
+.cc-value { font-size: 15px; font-weight: 600; color: var(--paper); word-break: break-all; }
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  text-align: center; padding: 24px;
+  color: rgba(245,240,232,0.35); font-size: 13px;
+}
+footer span { color: var(--gold); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; } to { opacity:1; }
+}
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 0; }
+
+@media (max-width: 900px) {
+  nav { padding: 14px 20px; }
+  .nav-links, .nav-hire { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 100px 20px 60px; gap: 32px; }
+  .hero h1 { font-size: 52px; }
+  section { padding: 64px 20px; }
+  .skills-layout, .projects-grid, .exp-edu-grid, .contact-grid { grid-template-columns: 1fr; }
+  .lang-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="trail"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">JP<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:jayaprakash.ja06@gmail.com" class="nav-hire">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-bg-dots"></div>
+
+  <div class="hero-left">
+    <div class="hero-badge">
+      <span class="pulse"></span>
+      Available for Work
+    </div>
+    <h1>
+      Hello, I'm
+      <span class="name">Jayaprakash</span>
+    </h1>
+    <p class="hero-role">
+      A <strong>UI/UX Designer & Fresher</strong> passionate about crafting beautiful, user-centered digital experiences using Figma, Photoshop & Illustrator.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-dark">View Projects →</a>
+      <a href="#contact" class="btn-ghost">📬 Contact Me</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="info-card">
+      <div class="info-icon gold">📍</div>
+      <div>
+        <div class="info-card-label">Location</div>
+        <div class="info-card-value">Villupuram, Tamil Nadu</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon rust">📞</div>
+      <div>
+        <div class="info-card-label">Phone</div>
+        <div class="info-card-value">+91 81223 77885</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon forest">✉️</div>
+      <div>
+        <div class="info-card-label">Email</div>
+        <div class="info-card-value">jayaprakash.ja06@gmail.com</div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-icon gold">🎓</div>
+      <div>
+        <div class="info-card-label">Education</div>
+        <div class="info-card-value">B.E Mechanical — Surya Group</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section class="skills-bg" id="skills">
+  <div class="section-eyebrow reveal">Capabilities</div>
+  <h2 class="section-heading reveal">My Skills</h2>
+  <div class="skills-layout">
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Design Tools</div>
+      <div class="skills-list">
+        <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">🎨 Figma — UI/UX Design</span></div>
+        <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">🖼️ Adobe Photoshop</span></div>
+        <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">✏️ Adobe Illustrator</span></div>
+      </div>
+    </div>
+    <div class="skill-group reveal">
+      <div class="skill-group-title">Technical Tools</div>
+      <div class="skills-list">
+        <div class="skill-item"><div class="skill-dot" style="background:var(--rust)"></div><span class="skill-text">🌐 HTML5</span></div>
+        <div class="skill-item"><div class="skill-dot" style="background:var(--rust)"></div><span class="skill-text">💅 CSS3</span></div>
+        <div class="skill-item"><div class="skill-dot" style="background:var(--forest)"></div><span class="skill-text">📱 UI/UX Prototyping</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-eyebrow reveal">Selected Work</div>
+  <h2 class="section-heading reveal">Projects</h2>
+  <div class="projects-grid">
+
+    <div class="project-card reveal">
+      <div class="project-visual food-app">
+        <div class="visual-circle"></div>
+        <span class="emoji">🍔</span>
+      </div>
+      <div class="project-body">
+        <div class="project-chips">
+          <span class="chip gold">UI/UX</span>
+          <span class="chip">Figma</span>
+          <span class="chip">Mobile App</span>
+        </div>
+        <div class="project-name">Food App Design</div>
+        <p class="project-desc">A complete mobile UI/UX design for a food delivery application — featuring home discovery, restaurant listings, cart flow, and checkout experience with a clean modern aesthetic.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-visual coffee">
+        <div class="visual-circle"></div>
+        <span class="emoji">☕</span>
+      </div>
+      <div class="project-body">
+        <div class="project-chips">
+          <span class="chip gold">Web Design</span>
+          <span class="chip">Figma</span>
+          <span class="chip">Website</span>
+        </div>
+        <div class="project-name">Coffee Shop Website</div>
+        <p class="project-desc">A warm, inviting website design for a coffee shop brand — covering landing page, menu, about section, and contact page with rich typography and a cozy visual language.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE & EDUCATION -->
+<section class="exp-edu-bg" id="experience">
+  <div class="section-eyebrow reveal">Background</div>
+  <h2 class="section-heading reveal">Experience & Education</h2>
+  <div class="exp-edu-grid">
+
+    <div class="timeline-card reveal">
+      <div class="timeline-icon tc-gold">💼</div>
+      <div class="timeline-type gold">Internship</div>
+      <div class="timeline-title">UI/UX Design Intern</div>
+      <div class="timeline-org">Novi Tech Pvt. Limited</div>
+      <div class="timeline-desc">Worked on real-world design projects — creating wireframes, prototypes, and high-fidelity UI screens. Collaborated with the product team to deliver user-centered solutions.</div>
+    </div>
+
+    <div class="timeline-card reveal">
+      <div class="timeline-icon tc-forest">🎓</div>
+      <div class="timeline-type forest">Education</div>
+      <div class="timeline-title">Bachelor of Engineering</div>
+      <div class="timeline-org">Surya Group of Institutions · Mechanical Engineering</div>
+      <div class="timeline-desc">Completed B.E in Mechanical Engineering, building strong analytical and problem-solving foundations — now channeling that precision into design thinking and user experience.</div>
+    </div>
+
+  </div>
+
+  <!-- Languages -->
+  <div style="margin-top:56px" class="reveal">
+    <div class="section-eyebrow" style="margin-bottom:18px">Languages Known</div>
+    <div class="lang-row">
+      <div class="lang-pill"><span class="lang-flag">🇮🇳</span> Tamil — Native</div>
+      <div class="lang-pill"><span class="lang-flag">🇬🇧</span> English — Proficient</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="section-eyebrow reveal">Let's Connect</div>
+  <h2 class="section-heading reveal">Get In Touch</h2>
+  <div class="contact-grid">
+    <a href="tel:+918122377885" class="contact-card reveal">
+      <div class="cc-icon">📞</div>
+      <div class="cc-label">Phone</div>
+      <div class="cc-value">+91 81223 77885</div>
+    </a>
+    <a href="mailto:jayaprakash.ja06@gmail.com" class="contact-card reveal">
+      <div class="cc-icon">✉️</div>
+      <div class="cc-label">Email</div>
+      <div class="cc-value">jayaprakash.ja06@gmail.com</div>
+    </a>
+    <div class="contact-card reveal">
+      <div class="cc-icon">📍</div>
+      <div class="cc-label">Address</div>
+      <div class="cc-value">2/497, Mariyamman Kovil St, Ayyur Agaram, Villupuram</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Designed & Developed by <span>Jayaprakash</span> · UI/UX Designer · 2025
+</footer>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cursor');
+  const trail = document.getElementById('trail');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+  });
+  function animTrail() {
+    trail.style.left = mx + 'px'; trail.style.top = my + 'px';
+    requestAnimationFrame(animTrail);
+  }
+  animTrail();
+  document.querySelectorAll('a, button, .project-card, .skill-item, .contact-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('big'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+  });
+
+  // Scroll reveal
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        const siblings = [...e.target.parentElement.querySelectorAll('.reveal:not(.visible)')];
+        const idx = siblings.indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), idx * 90);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
